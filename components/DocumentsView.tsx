@@ -21,10 +21,6 @@ export function DocumentsView({ documents, customerId }: { documents?: Upload[];
     }
   };
 
-  if (!documents || documents.length === 0) {
-    return null;
-  }
-
   return (
     <Card className="bg-green-50/70">
       <CardHeader>
@@ -36,7 +32,8 @@ export function DocumentsView({ documents, customerId }: { documents?: Upload[];
           ➕ Ajouter un document
         </Button>
         <div className="space-y-2">
-          {documents.map((document) => (
+          {documents?.length === 0 && <p>Aucun document attaché.</p>}
+          {documents && documents.map((document) => (
             <div key={document.id}>
               <DocumentIcon document={document} />
             </div>
