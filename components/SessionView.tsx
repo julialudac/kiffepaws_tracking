@@ -23,13 +23,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { removeSessionById, updateSessionById } from '@/actions';
 import ReactMarkdown from "react-markdown";
-
-async function downloadElementAsPdf(element: HTMLElement, filename: string) {
-  // The module's default export is a factory function, so we destructure
-  // `default` out of the resolved module object and rename it to `html2pdf`.
-  const { default: html2pdf } = await import('html2pdf.js')
-  html2pdf().from(element).set({ filename }).save()
-}
+import { downloadSessionAsPdf } from './SessionPdfDocument';
 
 export function SessionView({ session, index }: { session: Session, index: number }) {
   const [deleteOpen, setDeleteOpen] = React.useState(false)
@@ -37,7 +31,6 @@ export function SessionView({ session, index }: { session: Session, index: numbe
   const titleInputRef = React.useRef<HTMLInputElement>(null)
   const dateInputRef = React.useRef<HTMLInputElement>(null)
   const contentInputRef = React.useRef<HTMLTextAreaElement>(null)
-  const pdfContentRef = React.useRef<HTMLDivElement>(null)
 
   const removeSession = (sessionId: number) => {
     removeSessionById(sessionId);
@@ -57,12 +50,10 @@ export function SessionView({ session, index }: { session: Session, index: numbe
       <Card key={session.id}>
         <CardAction><Button onClick={() => setEditOpen(true)}>✏️ Modifier</Button></CardAction>
         <CardAction><Button onClick={() => setDeleteOpen(true)}>🗑️ Supprimer</Button></CardAction>
-        <CardAction><Button onClick={() => downloadElementAsPdf(pdfContentRef.current!, `CR-${session.date.replace('/', '-')}-${session.theme}.pdf`)}>📄 Télécharger en PDF</Button></CardAction>
-        <div ref={pdfContentRef} className="flex flex-col gap-(--card-spacing)">
+        <CardAction><Button onClick={() => downloadSessionAsPdf(session, index, `CR-${session.date.replaceAll('/', '-')}-${session.theme}.pdf`)}>📄 Télécharger en PDF</Button></CardAction>
         <CardTitle>Séance n°{index + 1} - {session.theme}</CardTitle>
         <CardDescription>{session.date}</CardDescription>
           <CardContent className="prose"><ReactMarkdown>{session.content}</ReactMarkdown></CardContent>
-        </div>
       </Card>
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent>
