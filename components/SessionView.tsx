@@ -37,7 +37,7 @@ export function SessionView({ session, index }: { session: Session, index: numbe
   const titleInputRef = React.useRef<HTMLInputElement>(null)
   const dateInputRef = React.useRef<HTMLInputElement>(null)
   const contentInputRef = React.useRef<HTMLTextAreaElement>(null)
-  const contentElementRef = React.useRef<HTMLDivElement>(null)
+  const pdfContentRef = React.useRef<HTMLDivElement>(null)
 
   const removeSession = (sessionId: number) => {
     removeSessionById(sessionId);
@@ -57,10 +57,12 @@ export function SessionView({ session, index }: { session: Session, index: numbe
       <Card key={session.id}>
         <CardAction><Button onClick={() => setEditOpen(true)}>✏️ Modifier</Button></CardAction>
         <CardAction><Button onClick={() => setDeleteOpen(true)}>🗑️ Supprimer</Button></CardAction>
-        <CardAction><Button onClick={() => downloadElementAsPdf(contentElementRef.current!, `seance-${session.id}.pdf`)}>📄 Télécharger en PDF</Button></CardAction>
+        <CardAction><Button onClick={() => downloadElementAsPdf(pdfContentRef.current!, `CR-${session.date.replace('/', '-')}-${session.theme}.pdf`)}>📄 Télécharger en PDF</Button></CardAction>
+        <div ref={pdfContentRef} className="flex flex-col gap-(--card-spacing)">
         <CardTitle>Séance n°{index + 1} - {session.theme}</CardTitle>
         <CardDescription>{session.date}</CardDescription>
-        <CardContent className="prose" ref={contentElementRef}><ReactMarkdown>{session.content}</ReactMarkdown></CardContent>
+          <CardContent className="prose"><ReactMarkdown>{session.content}</ReactMarkdown></CardContent>
+        </div>
       </Card>
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent>
