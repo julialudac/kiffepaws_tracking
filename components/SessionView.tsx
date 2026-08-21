@@ -24,12 +24,20 @@ import { Button } from "@/components/ui/button"
 import { removeSessionById, updateSessionById } from '@/actions';
 import ReactMarkdown from "react-markdown";
 
+async function downloadElementAsPdf(element: HTMLElement, filename: string) {
+  // The module's default export is a factory function, so we destructure
+  // `default` out of the resolved module object and rename it to `html2pdf`.
+  const { default: html2pdf } = await import('html2pdf.js')
+  html2pdf().from(element).set({ filename }).save()
+}
+
 export function SessionView({ session, index }: { session: Session, index: number }) {
   const [deleteOpen, setDeleteOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
   const titleInputRef = React.useRef<HTMLInputElement>(null)
   const dateInputRef = React.useRef<HTMLInputElement>(null)
   const contentInputRef = React.useRef<HTMLTextAreaElement>(null)
+  const contentElementRef = React.useRef<HTMLDivElement>(null)
 
   const removeSession = (sessionId: number) => {
     removeSessionById(sessionId);
@@ -49,9 +57,10 @@ export function SessionView({ session, index }: { session: Session, index: numbe
       <Card key={session.id}>
         <CardAction><Button onClick={() => setEditOpen(true)}>✏️ Modifier</Button></CardAction>
         <CardAction><Button onClick={() => setDeleteOpen(true)}>🗑️ Supprimer</Button></CardAction>
+        <CardAction><Button onClick={() => downloadElementAsPdf(contentElementRef.current!, `seance-${session.id}.pdf`)}>📄 Télécharger en PDF</Button></CardAction>
         <CardTitle>Séance n°{index + 1} - {session.theme}</CardTitle>
         <CardDescription>{session.date}</CardDescription>
-        <CardContent className="prose"><ReactMarkdown>{session.content}</ReactMarkdown></CardContent>
+        <CardContent className="prose" ref={contentElementRef}><ReactMarkdown>{session.content}</ReactMarkdown></CardContent>
       </Card>
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent>
