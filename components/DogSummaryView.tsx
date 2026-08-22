@@ -9,7 +9,7 @@ export const DogSummaryView = ({ dog }: { dog: Dog }) => {
       <CardHeader>
         <CardTitle>Synthèse de {dog.name}</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="prose">
         <Button>Modifier</Button>
         <ReactMarkdown>{dog?.summary || "**Aucune** synthèse disponible."}</ReactMarkdown>
       </CardContent>
