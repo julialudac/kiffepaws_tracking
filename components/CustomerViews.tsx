@@ -36,6 +36,7 @@ import { Field, FieldGroup, FieldLabel } from './ui/field';
 import { addForfaitToCustomer } from '@/actions';
 import { DocumentsView } from './DocumentsView';
 import { CustomerDTO } from '@/dto/dto';
+import { DogSummaryView } from './DogSummaryView';
 
 // TODO about dialog footer : dups in several components
 // TODO refactor dups here 
@@ -78,6 +79,7 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
           <CollapsibleContent>
             <CardContent>
               <DocumentsView documents={customer.documents} customerId={customer.id} />
+              <DogSummaryView dog={customer.dog} />
               {passedForfaits.length > 0 && (
                 <Card className="mt-4 bg-orange-50/70 bg-orange-50/70">
                   <CardHeader>

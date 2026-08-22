@@ -20,6 +20,7 @@ export interface Dog {
   age?: number;
   breed?: string;
   sex?: string;
+  summary?: string; // a short summary of the dog's character, training level, etc. (for the dog trainer to have a quick overview of the dog) in markdown format
 }
 
 export interface Forfait {
