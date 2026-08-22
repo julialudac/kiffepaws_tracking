@@ -21,10 +21,10 @@ import { Button } from "@/components/ui/button"
 import { ChevronDownIcon } from 'lucide-react';
 import { addPassedSessionToForfait, removeForfaitById } from '@/actions';
 import { SessionView } from './SessionView';
+import { EditDialog } from './EditDialog';
 
 // TODO remove forfait modal is dup with remove session modal. Refactor to avoid dup code.
 export function ForfaitView({ forfait }: { forfait: CustomerForfait }) {
-  const [isAddSessionModalOpen, setIsAddSessionModalOpen] = React.useState(false);
   const newPassedSessionTitleRef = React.useRef<HTMLInputElement>(null);
   const newPassedSessionDateRef = React.useRef<HTMLInputElement>(null);
   const newPassedSessionContentRef = React.useRef<HTMLTextAreaElement>(null);
@@ -41,7 +41,6 @@ export function ForfaitView({ forfait }: { forfait: CustomerForfait }) {
       content: newPassedSessionContentRef.current!.value
     };
     addPassedSessionToForfait(forfait.id, newSession);
-    setIsAddSessionModalOpen(false);
   }
 
   return (
@@ -60,20 +59,11 @@ export function ForfaitView({ forfait }: { forfait: CustomerForfait }) {
           </button>
         </CollapsibleTrigger>
         {forfait.passedSessions.length < forfait.numberOfSessions && (
-          <Button onClick={() => setIsAddSessionModalOpen(true)}>➕ Ajouter un rapport de séance</Button>
-        )}
-        <Button onClick={() => setIsDeleteForfaitModalOpen(true)}>🗑️ Supprimer le forfait !</Button>
-        <CollapsibleContent className="mt-2 space-y-2">
-          {forfait.passedSessions.map((session: Session, index: number) => (
-            <SessionView key={session.id} session={session} index={index} />
-          ))}
-        </CollapsibleContent>
-      </Collapsible>
-      <Dialog open={isAddSessionModalOpen} onOpenChange={setIsAddSessionModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Ajouter un nouveau rapport de séance</DialogTitle>
-          </DialogHeader>
+          <EditDialog
+            title="Ajouter un nouveau rapport de séance"
+            trigger={<Button>➕ Ajouter un rapport de séance</Button>}
+            updateFunc={addPassedSession}
+          >
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="title">Titre</FieldLabel>
@@ -95,12 +85,15 @@ export function ForfaitView({ forfait }: { forfait: CustomerForfait }) {
                 className="max-h-[260px] overflow-auto" />
             </Field>
           </FieldGroup>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setIsAddSessionModalOpen(false)}>Annuler</Button>
-            <Button type="button" onClick={addPassedSession}>Enregistrer</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </EditDialog>
+        )}
+        <Button onClick={() => setIsDeleteForfaitModalOpen(true)}>🗑️ Supprimer le forfait !</Button>
+        <CollapsibleContent className="mt-2 space-y-2">
+          {forfait.passedSessions.map((session: Session, index: number) => (
+            <SessionView key={session.id} session={session} index={index} />
+          ))}
+        </CollapsibleContent>
+      </Collapsible>
       <Dialog open={isDeleteForfaitModalOpen} onOpenChange={setIsDeleteForfaitModalOpen}>
         <DialogContent>
           <DialogHeader>

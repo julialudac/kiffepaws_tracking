@@ -24,10 +24,10 @@ import { Button } from "@/components/ui/button"
 import { removeSessionById, updateSessionById } from '@/actions';
 import ReactMarkdown from "react-markdown";
 import { downloadSessionAsPdf } from './SessionPdfDocument';
+import { EditDialog } from './EditDialog';
 
 export function SessionView({ session, index }: { session: Session, index: number }) {
   const [deleteOpen, setDeleteOpen] = React.useState(false)
-  const [editOpen, setEditOpen] = React.useState(false)
   const titleInputRef = React.useRef<HTMLInputElement>(null)
   const dateInputRef = React.useRef<HTMLInputElement>(null)
   const contentInputRef = React.useRef<HTMLTextAreaElement>(null)
@@ -42,13 +42,30 @@ export function SessionView({ session, index }: { session: Session, index: numbe
       date: dateInputRef.current?.value || undefined,
       content: contentInputRef.current?.value || undefined,
     });
-    setEditOpen(false);
   }
 
   return (
     <>
       <Card key={session.id}>
-        <CardAction><Button onClick={() => setEditOpen(true)}>✏️ Modifier</Button></CardAction>
+        <CardAction>
+          <EditDialog title="Modifier la séance" trigger={<Button>✏️ Modifier</Button>} updateFunc={saveEdit}>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="edit-title">Titre</FieldLabel>
+                <Input id="edit-title" ref={titleInputRef} type="text" defaultValue={session.theme} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-date">Date</FieldLabel>
+                <Input id="edit-date" ref={dateInputRef} type="text" defaultValue={session.date} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-content">Contenu</FieldLabel>
+                <Textarea id="edit-content" ref={contentInputRef} defaultValue={session.content}
+                  className="max-h-[260px] overflow-auto" />
+              </Field>
+            </FieldGroup>
+          </EditDialog>
+        </CardAction>
         <CardAction><Button onClick={() => setDeleteOpen(true)}>🗑️ Supprimer</Button></CardAction>
         <CardAction><Button onClick={() => downloadSessionAsPdf(session, index, `CR-${session.date.replaceAll('/', '-')}-${session.theme}.pdf`)}>📄 Télécharger en PDF</Button></CardAction>
         <CardTitle>Séance n°{index + 1} - {session.theme}</CardTitle>
@@ -67,36 +84,6 @@ export function SessionView({ session, index }: { session: Session, index: numbe
             </Button>
             <Button type="button" onClick={() => { removeSession(session.id); setDeleteOpen(false) }}>
               Supprimer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Modifier la séance</DialogTitle>
-          </DialogHeader>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="edit-title">Titre</FieldLabel>
-              <Input id="edit-title" ref={titleInputRef} type="text" defaultValue={session.theme} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="edit-date">Date</FieldLabel>
-              <Input id="edit-date" ref={dateInputRef} type="text" defaultValue={session.date} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="edit-content">Contenu</FieldLabel>
-              <Textarea id="edit-content" ref={contentInputRef} defaultValue={session.content}
-                className="max-h-[260px] overflow-auto" />
-            </Field>
-          </FieldGroup>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setEditOpen(false)}>
-              Annuler
-            </Button>
-            <Button type="button" onClick={saveEdit}>
-              Enregistrer
             </Button>
           </DialogFooter>
         </DialogContent>

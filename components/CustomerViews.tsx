@@ -15,13 +15,6 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog"
-import {
   Combobox,
   ComboboxContent,
   ComboboxInput,
@@ -37,13 +30,13 @@ import { addForfaitToCustomer } from '@/actions';
 import { DocumentsView } from './DocumentsView';
 import { CustomerDTO } from '@/dto/dto';
 import { DogSummaryView } from './DogSummaryView';
+import { EditDialog } from './EditDialog';
 
 // TODO about dialog footer : dups in several components
-// TODO refactor dups here 
+// TODO refactor dups here
 // Note : There is a Radix UI bug that prevents to select an element in a combobox which is inside a dialog, with mouse and we have to select with keyboard!
-// See https://github.com/shadcn-ui/ui/issues/1748 . Same issue with a drawer instead of a dialog. 
+// See https://github.com/shadcn-ui/ui/issues/1748 . Same issue with a drawer instead of a dialog.
 function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { customer: CustomerDTO, open: boolean, onOpenChange: (open: boolean) => void, actions?: React.ReactNode, forfaits: Forfait[] }) {
-  const [isAddForfaitModalOpen, setIsAddForfaitModalOpen] = React.useState(false);
   const newForfaitTypeRef = React.useRef<HTMLInputElement>(null);
   const ongoingForfaits = customer.customerForfaits?.filter((f) => !f.isPassed) ?? [];
   const passedForfaits = customer.customerForfaits?.filter((f) => f.isPassed) ?? [];
@@ -56,7 +49,6 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
     }
     const selectedForfait: Forfait = forfaits.find(forfait => forfait.name === selectedForfaitName)!;
     addForfaitToCustomer(customer.id, selectedForfait);
-    setIsAddForfaitModalOpen(false);
   }
 
 
@@ -98,7 +90,29 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
                 <Card className="mt-4 bg-orange-50/70 bg-orange-50/70">
                   <CardHeader>
                     <CardTitle>Forfaits en cours</CardTitle>
-                    <Button onClick={() => setIsAddForfaitModalOpen(true)}>➕ Ajouter un nouveau forfait</Button>
+                    <EditDialog
+                      title="Ajouter un nouveau forfait"
+                      trigger={<Button>➕ Ajouter un nouveau forfait</Button>}
+                      updateFunc={addNewForfait}
+                    >
+                      <FieldGroup>
+                        <Field>
+                          <FieldLabel htmlFor="forfaitSelect">Type de forfait</FieldLabel>
+                          <Combobox items={forfaits} name="forfaitSelect" id="forfaitSelect">
+                            <ComboboxInput ref={newForfaitTypeRef} placeholder="Select a framework" />
+                            <ComboboxContent>
+                              <ComboboxList>
+                                {(forfait: Forfait) => (
+                                  <ComboboxItem key={forfait.id} value={forfait.name}>
+                                    {forfait.name} ({forfait.numberOfSessions} séances)
+                                  </ComboboxItem>
+                                )}
+                              </ComboboxList>
+                            </ComboboxContent>
+                          </Combobox>
+                        </Field>
+                      </FieldGroup>
+                    </EditDialog>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
@@ -113,36 +127,6 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
           </CollapsibleContent>
         </Collapsible>
       </Card >
-      <Dialog open={isAddForfaitModalOpen} onOpenChange={setIsAddForfaitModalOpen}>
-        <DialogContent onInteractOutside={(e) => { e.preventDefault() }}>
-          <DialogHeader>
-            <DialogTitle>Ajouter un nouveau forfait</DialogTitle>
-          </DialogHeader>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="forfaitSelect">Type de forfait</FieldLabel>
-              <Combobox items={forfaits} name="forfaitSelect" id="forfaitSelect">
-                <ComboboxInput ref={newForfaitTypeRef} placeholder="Select a framework" />
-                <ComboboxContent>
-                  <ComboboxList>
-                    {(forfait: Forfait) => (
-                      <ComboboxItem key={forfait.id} value={forfait.name}>
-                        {forfait.name} ({forfait.numberOfSessions} séances)
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
-            </Field>
-          </FieldGroup>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsAddForfaitModalOpen(false)}>
-              Annuler
-            </Button>
-            <Button onClick={addNewForfait}>Enregistrer</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   )
 }
