@@ -10,12 +10,10 @@ import {
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Button } from "@/components/ui/button"
 import { ChevronDownIcon } from 'lucide-react';
 import { addPassedSessionToForfait, removeForfaitById } from '@/actions';
 import { SessionView } from './SessionView';
-import { EditDialog } from './EditDialog';
-import { DeleteDialog } from './DeleteDialog';
+import { AddCommand, RemoveCommand } from './CommandButtons';
 
 export function ForfaitView({ forfait }: { forfait: CustomerForfait }) {
   const newPassedSessionTitleRef = React.useRef<HTMLInputElement>(null);
@@ -36,58 +34,53 @@ export function ForfaitView({ forfait }: { forfait: CustomerForfait }) {
 
   return (
     <Collapsible key={forfait.id} defaultOpen className="w-full">
-        <CollapsibleTrigger asChild>
-          <button
-            type="button"
-            className="group flex w-full items-center gap-2 rounded-md py-1 text-left"
-          >
-            <ChevronDownIcon className="size-4 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" />
-            <span>
-              <span className="font-medium">{forfait.type}</span> ---
-              <span>{forfait.passedSessions.length}/{forfait.numberOfSessions}</span>
-            </span>
-          </button>
-        </CollapsibleTrigger>
-        {forfait.passedSessions.length < forfait.numberOfSessions && (
-          <EditDialog
-            title="Ajouter un nouveau rapport de séance"
-            trigger={<Button>➕ Ajouter un rapport de séance</Button>}
-            updateFunc={addPassedSession}
-          >
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="title">Titre</FieldLabel>
-                <Input type="text" id="title" name="title" defaultValue={`Séance ${forfait.passedSessions.length + 1}`} ref={newPassedSessionTitleRef} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="date">Date</FieldLabel>
-                <Input
-                  type="text"
-                  id="date"
-                  name="date"
-                  defaultValue={new Date().toLocaleDateString("fr-FR")}
-                  ref={newPassedSessionDateRef}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="content">Contenu</FieldLabel>
-                <Textarea id="content" name="content" defaultValue="" ref={newPassedSessionContentRef}
-                  className="max-h-[260px] overflow-auto" />
-              </Field>
-            </FieldGroup>
-          </EditDialog>
-        )}
-        <DeleteDialog
-          title="Supprimer le forfait"
-          description="Êtes-vous sûr de vouloir supprimer ce forfait ?"
-          trigger={<Button>🗑️ Supprimer le forfait !</Button>}
-          onConfirm={() => removeForfaitById(forfait.id)}
-        />
-        <CollapsibleContent className="mt-2 space-y-2">
-          {forfait.passedSessions.map((session: Session, index: number) => (
-            <SessionView key={session.id} session={session} index={index} />
-          ))}
-        </CollapsibleContent>
+      <CollapsibleTrigger asChild>
+        <button
+          type="button"
+          className="group flex w-full items-center gap-2 rounded-md py-1 text-left"
+        >
+          <ChevronDownIcon className="size-4 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          <span>
+            <span className="font-medium">{forfait.type}</span> ---
+            <span>{forfait.passedSessions.length}/{forfait.numberOfSessions}</span>
+          </span>
+        </button>
+      </CollapsibleTrigger>
+      {forfait.passedSessions.length < forfait.numberOfSessions && (
+        <AddCommand title="Ajouter un nouveau rapport de séance" updateFunc={addPassedSession}>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="title">Titre</FieldLabel>
+              <Input type="text" id="title" name="title" defaultValue={`Séance ${forfait.passedSessions.length + 1}`} ref={newPassedSessionTitleRef} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="date">Date</FieldLabel>
+              <Input
+                type="text"
+                id="date"
+                name="date"
+                defaultValue={new Date().toLocaleDateString("fr-FR")}
+                ref={newPassedSessionDateRef}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="content">Contenu</FieldLabel>
+              <Textarea id="content" name="content" defaultValue="" ref={newPassedSessionContentRef}
+                className="max-h-[260px] overflow-auto" />
+            </Field>
+          </FieldGroup>
+        </AddCommand>
+      )}
+      <RemoveCommand
+        title="Supprimer le forfait"
+        description="Êtes-vous sûr de vouloir supprimer ce forfait ?"
+        onConfirm={() => removeForfaitById(forfait.id)}
+      />
+      <CollapsibleContent className="mt-2 space-y-2">
+        {forfait.passedSessions.map((session: Session, index: number) => (
+          <SessionView key={session.id} session={session} index={index} />
+        ))}
+      </CollapsibleContent>
     </Collapsible>
   )
 }

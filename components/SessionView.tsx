@@ -16,8 +16,7 @@ import { Button } from "@/components/ui/button"
 import { removeSessionById, updateSessionById } from '@/actions';
 import ReactMarkdown from "react-markdown";
 import { downloadSessionAsPdf } from './SessionPdfDocument';
-import { EditDialog } from './EditDialog';
-import { DeleteDialog } from './DeleteDialog';
+import { EditCommand, RemoveCommand } from './CommandButtons';
 
 export function SessionView({ session, index }: { session: Session, index: number }) {
   const titleInputRef = React.useRef<HTMLInputElement>(null)
@@ -38,37 +37,36 @@ export function SessionView({ session, index }: { session: Session, index: numbe
 
   return (
     <Card key={session.id}>
-        <CardAction>
-          <EditDialog title="Modifier la séance" trigger={<Button>✏️ Modifier</Button>} updateFunc={saveEdit}>
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="edit-title">Titre</FieldLabel>
-                <Input id="edit-title" ref={titleInputRef} type="text" defaultValue={session.theme} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="edit-date">Date</FieldLabel>
-                <Input id="edit-date" ref={dateInputRef} type="text" defaultValue={session.date} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="edit-content">Contenu</FieldLabel>
-                <Textarea id="edit-content" ref={contentInputRef} defaultValue={session.content}
-                  className="max-h-[260px] overflow-auto" />
-              </Field>
-            </FieldGroup>
-          </EditDialog>
-        </CardAction>
-        <CardAction>
-          <DeleteDialog
-            title="Supprimer cette séance ?"
-            description="Souhaitez-vous vraiment supprimer cette séance ?"
-            trigger={<Button>🗑️ Supprimer</Button>}
-            onConfirm={() => removeSession(session.id)}
-          />
-        </CardAction>
-        <CardAction><Button onClick={() => downloadSessionAsPdf(session, index, `CR-${session.date.replaceAll('/', '-')}-${session.theme}.pdf`)}>📄 Télécharger en PDF</Button></CardAction>
-        <CardTitle>Séance n°{index + 1} - {session.theme}</CardTitle>
-        <CardDescription>{session.date}</CardDescription>
-        <CardContent className="prose"><ReactMarkdown>{session.content}</ReactMarkdown></CardContent>
+      <CardAction>
+        <EditCommand title="Modifier la séance" updateFunc={saveEdit}>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="edit-title">Titre</FieldLabel>
+              <Input id="edit-title" ref={titleInputRef} type="text" defaultValue={session.theme} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="edit-date">Date</FieldLabel>
+              <Input id="edit-date" ref={dateInputRef} type="text" defaultValue={session.date} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="edit-content">Contenu</FieldLabel>
+              <Textarea id="edit-content" ref={contentInputRef} defaultValue={session.content}
+                className="max-h-[260px] overflow-auto" />
+            </Field>
+          </FieldGroup>
+        </EditCommand>
+      </CardAction>
+      <CardAction>
+        <RemoveCommand
+          title="Supprimer cette séance"
+          description="Souhaitez-vous vraiment supprimer cette séance ?"
+          onConfirm={() => removeSession(session.id)}
+        />
+      </CardAction>
+      <CardAction><Button onClick={() => downloadSessionAsPdf(session, index, `CR-${session.date.replaceAll('/', '-')}-${session.theme}.pdf`)}>📄 Télécharger en PDF</Button></CardAction>
+      <CardTitle>Séance n°{index + 1} - {session.theme}</CardTitle>
+      <CardDescription>{session.date}</CardDescription>
+      <CardContent className="prose"><ReactMarkdown>{session.content}</ReactMarkdown></CardContent>
     </Card>
   )
 }

@@ -1,10 +1,8 @@
 "use client"
 
-import React from 'react';
 import { Upload } from '@/entities/entitites';
 import { getDocumentUrl } from '@/utils';
-import { Button } from './ui/button';
-import { DeleteDialog } from './DeleteDialog';
+import { RemoveCommand } from './CommandButtons';
 import { removeDocumentById } from '@/actions';
 
 export function DocumentIcon({ document }: { document: Upload }) {
@@ -16,10 +14,9 @@ export function DocumentIcon({ document }: { document: Upload }) {
         </span>
         <span>{document.title}</span>
       </a>
-      <DeleteDialog
+      <RemoveCommand
         title="Supprimer le document"
         description="Êtes-vous sûr de vouloir supprimer ce document ? Le document restera stocké sur le serveur mais ne sera plus associé à ce client."
-        trigger={<Button>🗑️ Supprimer le document</Button>}
         onConfirm={() => removeDocumentById(document.id)}
       />
     </div>

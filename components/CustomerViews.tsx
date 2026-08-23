@@ -30,7 +30,7 @@ import { addForfaitToCustomer } from '@/actions';
 import { DocumentsView } from './DocumentsView';
 import { CustomerDTO } from '@/dto/dto';
 import { DogSummaryView } from './DogSummaryView';
-import { EditDialog } from './EditDialog';
+import { AddCommand } from './CommandButtons';
 
 // TODO about dialog footer : dups in several components
 // TODO refactor dups here
@@ -90,11 +90,7 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
                 <Card className="mt-4 bg-orange-50/70 bg-orange-50/70">
                   <CardHeader>
                     <CardTitle>Forfaits en cours</CardTitle>
-                    <EditDialog
-                      title="Ajouter un nouveau forfait"
-                      trigger={<Button>➕ Ajouter un nouveau forfait</Button>}
-                      updateFunc={addNewForfait}
-                    >
+                    <AddCommand title="Ajouter un nouveau forfait" updateFunc={addNewForfait}>
                       <FieldGroup>
                         <Field>
                           <FieldLabel htmlFor="forfaitSelect">Type de forfait</FieldLabel>
@@ -112,7 +108,7 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
                           </Combobox>
                         </Field>
                       </FieldGroup>
-                    </EditDialog>
+                    </AddCommand>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
