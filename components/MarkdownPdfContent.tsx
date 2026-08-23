@@ -1,7 +1,16 @@
 import React from "react";
-import { Text, View, Link, StyleSheet } from "@react-pdf/renderer";
+import { Text, View, Link, StyleSheet, Font } from "@react-pdf/renderer";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
+
+// react-pdf's base fonts (Helvetica, etc.) have no emoji glyphs, so any emoji in
+// Markdown content (session notes, dog summaries) renders as garbled characters
+// unless an emoji image source is registered. This swaps emoji runs for actual
+// Twemoji images instead of trying to find them in the text font.
+Font.registerEmojiSource({
+  format: "png",
+  url: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/",
+});
 
 // mdast nodes, loosely typed to avoid pulling in @types/mdast just for this.
 type MdNode = {
