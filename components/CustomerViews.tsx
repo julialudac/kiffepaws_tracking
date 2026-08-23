@@ -86,7 +86,7 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
                   </CardContent>
                 </Card>
               )}
-              {ongoingForfaits.length > 0 && (
+              {
                 <Card className="mt-4 bg-orange-50/70 bg-orange-50/70">
                   <CardHeader>
                     <CardTitle>Forfaits en cours</CardTitle>
@@ -118,7 +118,7 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
                     </div>
                   </CardContent>
                 </Card>
-              )}
+              }
             </CardContent>
           </CollapsibleContent>
         </Collapsible>

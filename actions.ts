@@ -8,6 +8,8 @@ import { JSON_SERVER_URL } from "./constants";
 import { Customer, CustomerForfait, Session, Forfait, Upload, Dog } from "./entities/entitites";
 import { CustomerDTO } from "./dto/dto";
 
+// TODO one day maybe expliciting the denormalized format somewhere?
+
 // json-server always serves (and stores) ids as strings, regardless of how they're
 // typed in the underlying data file. The rest of the app treats ids as numbers, so
 // every id is normalized to a number right after a fetch, and denormalized back to
@@ -322,6 +324,25 @@ export const updateDogSummary = async (dogId: number, summary: string): Promise<
     await updateCustomer(customer);
   } catch (error) {
     console.error("Error updating dog summary:", error);
+    throw error;
+  }
+};
+
+export const addCustomer = async (customer: Customer): Promise<void> => {
+  try {
+    const payload = denormalizeCustomer(customer);
+    const response = await fetch(`${JSON_SERVER_URL}/customers`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    console.log("Add customer response:", response);
+    if (!response.ok) throw new Error("Failed to add customer");
+    revalidatePath("/");
+  } catch (error) {
+    console.error("Error adding customer:", error);
     throw error;
   }
 };

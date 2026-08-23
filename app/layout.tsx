@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/dist/client/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <header className="bg-gray-800 text-white p-4 flex justify-between">
+          <Link href="/">Accueil / Suivi de clients</Link>
+          <Link href="/customer-management"> Gestion des clients</Link>
+        </header>
+        {children}
+      </body>
     </html>
   );
 }
