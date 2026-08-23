@@ -21,6 +21,7 @@ export interface Dog {
   breed?: string;
   sex?: string;
   summary?: string; // a short summary of the dog's character, training level, etc. (for the dog trainer to have a quick overview of the dog) in markdown format
+  summaryUpdatedAt?: string; // ISO date (YYYY-MM-DD) of the last time summary was edited
 }
 
 export interface Forfait {

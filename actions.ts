@@ -318,6 +318,7 @@ export const updateDogSummary = async (dogId: number, summary: string): Promise<
     if (!customer) return;
 
     customer.dog.summary = summary;
+    customer.dog.summaryUpdatedAt = new Date().toISOString().split("T")[0];
     await updateCustomer(customer);
   } catch (error) {
     console.error("Error updating dog summary:", error);

@@ -19,7 +19,10 @@ export const DogSummaryView = ({ dog }: { dog: Dog }) => {
   return (
     <Card className="bg-yellow-50/70">
       <CardHeader>
-        <CardTitle>Synthèse de {dog.name}</CardTitle>
+        <CardTitle className="flex items-center justify-between gap-2">
+          <span>Synthèse de {dog.name}</span>
+          <em className="text-sm text-gray-500">{dog.summaryUpdatedAt ? `Dernière modification : ${dog.summaryUpdatedAt}` : "Aucune modification"}</em>
+        </CardTitle>
       </CardHeader>
       <CardContent className="prose">
         <EditCommand title="Modifier la synthèse" updateFunc={saveSummary}>
