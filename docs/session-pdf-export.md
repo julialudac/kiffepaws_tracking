@@ -146,7 +146,7 @@ export async function downloadSessionAsPdf(session: Session, index: number, file
 
 ## Final Decision
 
-PDF export uses `@react-pdf/renderer` (`components/SessionPdfDocument.tsx`), converting each session's Markdown content into an AST via `unified` + `remark-parse`, then mapping it to react-pdf primitives.
+PDF export uses `@react-pdf/renderer`, converting Markdown content into an AST via `unified` + `remark-parse`, then mapping it to react-pdf primitives.
 
 This approach provides:
 
@@ -155,3 +155,5 @@ This approach provides:
 * an instant, correctly-named download with no OS dialog;
 * consistent output across browsers and operating systems;
 * no dependency on browser print engines or DOM rasterization.
+
+The Markdown-to-PDF mapping itself (`renderInline`/`renderBlocks`/`parseMarkdownToPdfBlocks`, plus the shared `pdfStyles`) lives in `components/MarkdownPdfContent.tsx`, since it's not session-specific — `components/SessionPdfDocument.tsx` and `components/DogSummaryPdfDocument.tsx` (dog summary export) both build their `<Document>`/`<Page>` on top of it.

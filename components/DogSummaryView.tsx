@@ -6,8 +6,10 @@ import { Dog } from "@/entities/entitites"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/components/ui/button"
 import { updateDogSummary } from "@/actions";
 import { EditCommand } from './CommandButtons';
+import { downloadDogSummaryAsPdf } from './DogSummaryPdfDocument';
 
 export const DogSummaryView = ({ dog }: { dog: Dog }) => {
   const summaryRef = React.useRef<HTMLTextAreaElement>(null);
@@ -25,19 +27,22 @@ export const DogSummaryView = ({ dog }: { dog: Dog }) => {
         </CardTitle>
       </CardHeader>
       <CardContent className="prose">
-        <EditCommand title="Modifier la synthèse" updateFunc={saveSummary}>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="dog-summary">Synthèse</FieldLabel>
-              <Textarea
-                id="dog-summary"
-                ref={summaryRef}
-                defaultValue={dog.summary}
-                className="max-h-[260px] overflow-auto"
-              />
-            </Field>
-          </FieldGroup>
-        </EditCommand>
+        <div className="flex gap-2 not-prose">
+          <EditCommand title="Modifier la synthèse" updateFunc={saveSummary}>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="dog-summary">Synthèse</FieldLabel>
+                <Textarea
+                  id="dog-summary"
+                  ref={summaryRef}
+                  defaultValue={dog.summary}
+                  className="max-h-[260px] overflow-auto"
+                />
+              </Field>
+            </FieldGroup>
+          </EditCommand>
+          <Button onClick={() => downloadDogSummaryAsPdf(dog, `Synthese-${dog.name}.pdf`)}>📄 Télécharger en PDF</Button>
+        </div>
         <ReactMarkdown>{dog?.summary || "**Aucune** synthèse disponible."}</ReactMarkdown>
       </CardContent>
     </Card>
