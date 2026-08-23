@@ -307,6 +307,24 @@ const findClientByDocumentId = (customers: Customer[], documentId: number): Cust
   return customers.find((c) => c.documents?.some((d) => d.id === documentId));
 };
 
+const findClientByDogId = (customers: Customer[], dogId: number): Customer | undefined => {
+  return customers.find((c) => c.dog.id === dogId);
+};
+
+export const updateDogSummary = async (dogId: number, summary: string): Promise<void> => {
+  try {
+    const customers = await getAllCustomers();
+    const customer = findClientByDogId(customers, dogId);
+    if (!customer) return;
+
+    customer.dog.summary = summary;
+    await updateCustomer(customer);
+  } catch (error) {
+    console.error("Error updating dog summary:", error);
+    throw error;
+  }
+};
+
 export const removeDocumentById = async (documentId: number): Promise<void> => {
   try {
     const customers = await getAllCustomers();
