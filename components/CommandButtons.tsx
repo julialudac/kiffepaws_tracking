@@ -30,7 +30,7 @@ function EditDialog({ title, trigger, updateFunc, children }: {
       {/* asChild merges the trigger's onClick/aria props onto `trigger` itself instead of
           wrapping it in DialogTrigger's own <button>, which would otherwise nest buttons. */}
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent onInteractOutside={(e) => { e.preventDefault() }}>
+      <DialogContent onInteractOutside={(e) => { e.preventDefault() }} onEscapeKeyDown={(e) => { e.preventDefault() }}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -90,7 +90,7 @@ function DeleteDialog({ title, description, trigger, onConfirm }: {
       {/* asChild merges the trigger's onClick/aria props onto `trigger` itself instead of
           wrapping it in DialogTrigger's own <button>, which would otherwise nest buttons. */}
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent onInteractOutside={(e) => { e.preventDefault() }}>
+      <DialogContent onInteractOutside={(e) => { e.preventDefault() }} onEscapeKeyDown={(e) => { e.preventDefault() }}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
