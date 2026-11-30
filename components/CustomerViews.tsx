@@ -154,6 +154,9 @@ export function CustomerDetailView({ customer, forfaits }: { customer: CustomerD
 export function CustomerViews({ customers, forfaits }: { customers: CustomerDTO[], forfaits: Forfait[] }) {
   const [openMap, setOpenMap] = React.useState<Record<number, boolean>>({})
   const allOpen = customers.length > 0 && customers.every((customer) => openMap[customer.id])
+  // lastSessionDate is already computed per customer server-side (computeLastSessionDate in actions.ts)
+  // as an ISO (YYYY-MM-DD) string, so the overall last session is just the lexicographic max of those.
+  const lastSessionDate = customers.reduce((latest, customer) => customer.lastSessionDate > latest ? customer.lastSessionDate : latest, "");
 
   function toggleAll() {
     const nextOpen = !allOpen
@@ -166,6 +169,7 @@ export function CustomerViews({ customers, forfaits }: { customers: CustomerDTO[
     <div id="customers" className="w-full max-w-3xl">
       <div className="flex items-center justify-between gap-2">
         <h1>Suivi de clients</h1>
+        <div>Date du dernier rendez-vous : {lastSessionDate || "Aucune séance passée"}</div>
         <Button variant="outline" size="sm" onClick={toggleAll}>
           {allOpen ? "Tout réduire" : "Tout développer"}
         </Button>
