@@ -1,4 +1,4 @@
-import { Circle, Pause, Check, type LucideIcon } from "lucide-react";
+import { Circle, Pause, Check, Footprints, type LucideIcon } from "lucide-react";
 import { CustomerStatus } from "@/entities/entitites";
 
 type StatusStyle = {
@@ -11,6 +11,9 @@ export const statusConfig: Record<CustomerStatus, StatusStyle> = {
   active: { label: "Actif", className: "bg-green-100 text-green-800", Icon: Circle },
   paused: { label: "En pause", className: "bg-amber-100 text-amber-800", Icon: Pause },
   finished: { label: "Terminé", className: "bg-gray-100 text-gray-600", Icon: Check },
+  // Customers with only educative walks left: not urgent, and a good fit to pair with another
+  // customer's session — distinct from "active" (which implies real training sessions remaining).
+  walks: { label: "Balades", className: "bg-blue-100 text-blue-800", Icon: Footprints },
 };
 
 export const statusOptions = Object.keys(statusConfig) as CustomerStatus[];

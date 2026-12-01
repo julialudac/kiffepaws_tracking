@@ -189,6 +189,7 @@ export function CustomerViews({ customers, forfaits }: { customers: CustomerDTO[
     active: true,
     paused: true,
     finished: true,
+    walks: true,
   });
   // lastSessionDate is already computed per customer server-side (computeLastSessionDate in actions.ts)
   // as an ISO (YYYY-MM-DD) string, so the overall last session is just the lexicographic max of those.

@@ -8,7 +8,7 @@ export interface Owner {
   city?: string;
 }
 
-export type CustomerStatus = "active" | "paused" | "finished";
+export type CustomerStatus = "active" | "paused" | "finished" | "walks";
 
 export interface Customer extends Owner {
   email?: string;
