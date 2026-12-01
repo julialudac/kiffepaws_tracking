@@ -34,9 +34,8 @@ import { AddCommand } from './CommandButtons';
 
 // TODO about dialog footer : dups in several components
 // TODO refactor dups here
-// Note: mouse selection used to be broken for a combobox inside a dialog (Radix Dialog locks
-// pointer-events on <body> while open, and the combobox popup didn't get the override Dialog's
-// own content gets) — fixed in ComboboxContent, see components/ui/combobox.tsx.
+// Note : There is a Radix UI bug that prevents to select an element in a combobox which is inside a dialog, with mouse and we have to select with keyboard!
+// See https://github.com/shadcn-ui/ui/issues/1748 . Same issue with a drawer instead of a dialog.
 function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { customer: CustomerDTO, open: boolean, onOpenChange: (open: boolean) => void, actions?: React.ReactNode, forfaits: Forfait[] }) {
   const newForfaitTypeRef = React.useRef<HTMLInputElement>(null);
   const ongoingForfaits = customer.customerForfaits?.filter((f) => !f.isPassed) ?? [];
