@@ -1,7 +1,7 @@
 "use client"
 
 import React from 'react';
-import { CustomerForfait, Forfait } from '../entities/entitites';
+import { CustomerForfait, CustomerStatus, Forfait } from '../entities/entitites';
 import {
   Card,
   CardAction,
@@ -26,11 +26,12 @@ import { ChevronDownIcon } from 'lucide-react';
 import Link from 'next/link';
 import { ForfaitView } from './ForfaitView';
 import { Field, FieldGroup, FieldLabel } from './ui/field';
-import { addForfaitToCustomer } from '@/actions';
+import { addForfaitToCustomer, updateCustomerStatus } from '@/actions';
 import { DocumentsView } from './DocumentsView';
 import { CustomerDTO } from '@/dto/dto';
 import { DogSummaryView } from './DogSummaryView';
-import { AddCommand } from './CommandButtons';
+import { AddCommand, EditCommand } from './CommandButtons';
+import { StatusBadge, statusConfig, statusOptions } from './StatusBadge';
 
 // TODO about dialog footer : dups in several components
 // TODO refactor dups here
@@ -38,6 +39,7 @@ import { AddCommand } from './CommandButtons';
 // See https://github.com/shadcn-ui/ui/issues/1748 . Same issue with a drawer instead of a dialog.
 function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { customer: CustomerDTO, open: boolean, onOpenChange: (open: boolean) => void, actions?: React.ReactNode, forfaits: Forfait[] }) {
   const newForfaitTypeRef = React.useRef<HTMLInputElement>(null);
+  const statusSelectRef = React.useRef<HTMLSelectElement>(null);
   const ongoingForfaits = customer.customerForfaits?.filter((f) => !f.isPassed) ?? [];
   const passedForfaits = customer.customerForfaits?.filter((f) => f.isPassed) ?? [];
 
@@ -51,6 +53,10 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
     addForfaitToCustomer(customer.id, selectedForfait);
   }
 
+  const saveStatus = () => {
+    updateCustomerStatus(customer.id, statusSelectRef.current!.value as CustomerStatus);
+  }
+
 
   return (
     // Keep each customer card full-width so it doesn't shrink to the width of the longest collapsed line. -> w-full
@@ -62,7 +68,10 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
             {/* The group class lets the chevron react to the trigger's open/closed state. */}
             <CardHeader className="group">
               <CardTitle className="flex items-center justify-between gap-2">
-                <span>{customer.firstname} & {customer.dog.name}</span>
+                <span className="flex items-center gap-2">
+                  {customer.firstname} & {customer.dog.name}
+                  <StatusBadge status={customer.status} />
+                </span>
                 <em className="text-sm text-gray-500">{customer.lastSessionDate ? `Dernière séance : ${customer.lastSessionDate}` : "Aucune séance passée"}</em>
                 <ChevronDownIcon className="size-4 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" />
               </CardTitle>
@@ -70,6 +79,27 @@ function CustomerCard({ customer, open, onOpenChange, actions, forfaits }: { cus
           </CollapsibleTrigger>
           <CollapsibleContent>
             <CardContent>
+              <EditCommand title="Modifier le statut" updateFunc={saveStatus}>
+                <FieldGroup>
+                  <Field>
+                    <FieldLabel htmlFor="customer-status">Statut</FieldLabel>
+                    {/* Plain native select, not the Combobox used elsewhere: its dropdown is
+                        OS-rendered, not a portaled popup, so it isn't affected by the unresolved
+                        dialog-combobox mouse-click bug — and with only 3 fixed options there's no
+                        need for Combobox's searchable/type-ahead filtering anyway. */}
+                    <select
+                      id="customer-status"
+                      ref={statusSelectRef}
+                      defaultValue={customer.status}
+                      className="h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      {statusOptions.map((status) => (
+                        <option key={status} value={status}>{statusConfig[status].label}</option>
+                      ))}
+                    </select>
+                  </Field>
+                </FieldGroup>
+              </EditCommand>
               <DocumentsView documents={customer.documents} customerId={customer.id} />
               <DogSummaryView dog={customer.dog} />
               {passedForfaits.length > 0 && (

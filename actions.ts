@@ -5,7 +5,7 @@ import { writeFile } from "fs/promises";
 import { revalidatePath } from "next/cache";
 import { getUploadsDirectory } from "./utils";
 import { JSON_SERVER_URL } from "./constants";
-import { Customer, CustomerForfait, Session, Forfait, Upload, Dog } from "./entities/entitites";
+import { Customer, CustomerForfait, CustomerStatus, Session, Forfait, Upload, Dog } from "./entities/entitites";
 import { CustomerDTO } from "./dto/dto";
 
 // TODO one day maybe expliciting the denormalized format somewhere?
@@ -30,6 +30,7 @@ const normalizeDog = (dog: Dog): Dog => ({ ...dog, id: Number(dog.id) });
 const normalizeCustomer = (customer: Customer): Customer => ({
   ...customer,
   id: Number(customer.id),
+  status: customer.status ?? "active", // older records predate the status field
   dog: normalizeDog(customer.dog),
   customerForfaits: customer.customerForfaits?.map(normalizeForfait),
   documents: customer.documents?.map(normalizeUpload),
@@ -324,6 +325,20 @@ export const updateDogSummary = async (dogId: number, summary: string): Promise<
     await updateCustomer(customer);
   } catch (error) {
     console.error("Error updating dog summary:", error);
+    throw error;
+  }
+};
+
+export const updateCustomerStatus = async (customerId: number, status: CustomerStatus): Promise<void> => {
+  try {
+    const customers = await getAllCustomers();
+    const customer = customers.find((c) => c.id === customerId);
+    if (!customer) return;
+
+    customer.status = status;
+    await updateCustomer(customer);
+  } catch (error) {
+    console.error("Error updating customer status:", error);
     throw error;
   }
 };

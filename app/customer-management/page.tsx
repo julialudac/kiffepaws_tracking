@@ -32,6 +32,7 @@ export default function Page() {
       id: Date.now(),
       firstname,
       surname: surname || undefined,
+      status: "active",
       dog: {
         id: Date.now(),
         name: dogName,
