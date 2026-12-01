@@ -24,3 +24,25 @@ export function StatusBadge({ status }: { status: CustomerStatus }) {
     </span>
   );
 }
+
+// A clickable, toggleable StatusBadge used as a filter chip: shows the normal badge colors when
+// included in the filter, grayed out and crossed out when excluded.
+export function StatusFilterBadge({ status, count, visible, onToggle }: {
+  status: CustomerStatus;
+  count: number;
+  visible: boolean;
+  onToggle: () => void;
+}) {
+  const { label, className, Icon } = statusConfig[status];
+  return (
+    <button
+      type="button"
+      aria-pressed={visible}
+      onClick={onToggle}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-colors ${visible ? className : "bg-gray-50 text-gray-400 line-through"}`}
+    >
+      <Icon className="h-3 w-3" aria-hidden />
+      {label} ({count})
+    </button>
+  );
+}

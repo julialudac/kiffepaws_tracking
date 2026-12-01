@@ -31,7 +31,7 @@ import { DocumentsView } from './DocumentsView';
 import { CustomerDTO } from '@/dto/dto';
 import { DogSummaryView } from './DogSummaryView';
 import { AddCommand, EditCommand } from './CommandButtons';
-import { StatusBadge, statusConfig, statusOptions } from './StatusBadge';
+import { StatusBadge, StatusFilterBadge, statusConfig, statusOptions } from './StatusBadge';
 
 // TODO about dialog footer : dups in several components
 // TODO refactor dups here
@@ -194,21 +194,32 @@ const sortOptions: SortOption[] = [
 export function CustomerViews({ customers, forfaits }: { customers: CustomerDTO[], forfaits: Forfait[] }) {
   const [openMap, setOpenMap] = React.useState<Record<number, boolean>>({})
   const [sortBy, setSortBy] = React.useState<SortOption["value"]>("registration")
-  const allOpen = customers.length > 0 && customers.every((customer) => openMap[customer.id])
+  const [visibleStatuses, setVisibleStatuses] = React.useState<Record<CustomerStatus, boolean>>({
+    active: true,
+    paused: true,
+    finished: true,
+  });
   // lastSessionDate is already computed per customer server-side (computeLastSessionDate in actions.ts)
   // as an ISO (YYYY-MM-DD) string, so the overall last session is just the lexicographic max of those.
   const lastSessionDate = customers.reduce((latest, customer) => customer.lastSessionDate > latest ? customer.lastSessionDate : latest, "");
 
+  const toggleStatus = (status: CustomerStatus) =>
+    setVisibleStatuses((prev) => ({ ...prev, [status]: !prev[status] }));
+
   // Customer ids double as a registration order proxy: old seed customers have small
   // sequential ids, new ones get Date.now() timestamps, so ascending id == oldest to newest.
-  const sortedCustomers = [...customers].sort((a, b) => sortBy === "registration"
-    ? a.id - b.id
-    // Empty-string lastSessionDate (no session yet) sorts before any ISO date string, putting those customers first.
-    : a.lastSessionDate < b.lastSessionDate ? -1 : a.lastSessionDate > b.lastSessionDate ? 1 : 0);
+  const displayedCustomers = customers
+    .filter((customer) => visibleStatuses[customer.status])
+    .sort((a, b) => sortBy === "registration"
+      ? a.id - b.id
+      // Empty-string lastSessionDate (no session yet) sorts before any ISO date string, putting those customers first.
+      : a.lastSessionDate < b.lastSessionDate ? -1 : a.lastSessionDate > b.lastSessionDate ? 1 : 0);
+
+  const allOpen = displayedCustomers.length > 0 && displayedCustomers.every((customer) => openMap[customer.id])
 
   function toggleAll() {
     const nextOpen = !allOpen
-    setOpenMap(Object.fromEntries(customers.map((customer) => [customer.id, nextOpen])))
+    setOpenMap(Object.fromEntries(displayedCustomers.map((customer) => [customer.id, nextOpen])))
   }
 
   return (
@@ -222,37 +233,56 @@ export function CustomerViews({ customers, forfaits }: { customers: CustomerDTO[
           {allOpen ? "Tout réduire" : "Tout développer"}
         </Button>
       </div>
-      <div className="flex items-center gap-2 mt-2">
-        Trier par
-        <Combobox
-          items={sortOptions}
-          value={sortBy}
-          onValueChange={(value) => setSortBy(value as SortOption["value"])}
-          itemToStringLabel={(value) => sortOptions.find((option) => option.value === value)?.label ?? value}
-        >
-          <ComboboxInput readOnly />
-          <ComboboxContent>
-            <ComboboxList>
-              {(option: SortOption) => (
-                <ComboboxItem key={option.value} value={option.value}>
-                  {option.label}
-                </ComboboxItem>
-              )}
-            </ComboboxList>
-          </ComboboxContent>
-        </Combobox>
+      <div className="flex items-center gap-4 mt-2 flex-wrap">
+        <div className="flex items-center gap-2">
+          Trier par
+          <Combobox
+            items={sortOptions}
+            value={sortBy}
+            onValueChange={(value) => setSortBy(value as SortOption["value"])}
+            itemToStringLabel={(value) => sortOptions.find((option) => option.value === value)?.label ?? value}
+          >
+            <ComboboxInput readOnly />
+            <ComboboxContent>
+              <ComboboxList>
+                {(option: SortOption) => (
+                  <ComboboxItem key={option.value} value={option.value}>
+                    {option.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </div>
+        <div className="flex items-center gap-2">
+          Filtrer par
+          <span className="text-sm text-gray-500">Statut :</span>
+          {statusOptions.map((status) => (
+            <StatusFilterBadge
+              key={status}
+              status={status}
+              count={customers.filter((customer) => customer.status === status).length}
+              visible={visibleStatuses[status]}
+              onToggle={() => toggleStatus(status)}
+            />
+          ))}
+        </div>
       </div>
-      {sortedCustomers.map((customer) => (
-        <React.Fragment key={customer.id}>
-          <CustomerView
-            customer={customer}
-            open={!!openMap[customer.id]}
-            onOpenChange={(open) => setOpenMap((prev) => ({ ...prev, [customer.id]: open }))}
-            forfaits={forfaits}
-          />
-          <br /> <br />
-        </React.Fragment>
-      ))}
+      {displayedCustomers.length === 0 ? (
+        <p className="mt-4 text-gray-500">Aucun client ne correspond aux filtres</p>
+      ) : (
+        displayedCustomers.map((customer) => (
+          <React.Fragment key={customer.id}>
+            <CustomerView
+              customer={customer}
+              open={!!openMap[customer.id]}
+              onOpenChange={(open) => setOpenMap((prev) => ({ ...prev, [customer.id]: open }))}
+              forfaits={forfaits}
+            />
+            <br /> <br />
+          </React.Fragment>
+        ))
+      )}
     </div>
   )
 }
