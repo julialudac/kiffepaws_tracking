@@ -151,12 +151,30 @@ export function CustomerDetailView({ customer, forfaits }: { customer: CustomerD
   )
 }
 
+type SortOption = { value: "registration" | "lastSession", label: string };
+
+// Array of {value, label}, not a Map: Base UI's Combobox `items` prop requires a plain array
+// anyway (for ComboboxList's render-prop), and a Map would just be an extra representation to
+// keep in sync with it for no real gain at this size (same shape `forfaits` uses below).
+const sortOptions: SortOption[] = [
+  { value: "registration", label: "Date d'inscription" },
+  { value: "lastSession", label: "Date de dernière séance" },
+];
+
 export function CustomerViews({ customers, forfaits }: { customers: CustomerDTO[], forfaits: Forfait[] }) {
   const [openMap, setOpenMap] = React.useState<Record<number, boolean>>({})
+  const [sortBy, setSortBy] = React.useState<SortOption["value"]>("registration")
   const allOpen = customers.length > 0 && customers.every((customer) => openMap[customer.id])
   // lastSessionDate is already computed per customer server-side (computeLastSessionDate in actions.ts)
   // as an ISO (YYYY-MM-DD) string, so the overall last session is just the lexicographic max of those.
   const lastSessionDate = customers.reduce((latest, customer) => customer.lastSessionDate > latest ? customer.lastSessionDate : latest, "");
+
+  // Customer ids double as a registration order proxy: old seed customers have small
+  // sequential ids, new ones get Date.now() timestamps, so ascending id == oldest to newest.
+  const sortedCustomers = [...customers].sort((a, b) => sortBy === "registration"
+    ? a.id - b.id
+    // Empty-string lastSessionDate (no session yet) sorts before any ISO date string, putting those customers first.
+    : a.lastSessionDate < b.lastSessionDate ? -1 : a.lastSessionDate > b.lastSessionDate ? 1 : 0);
 
   function toggleAll() {
     const nextOpen = !allOpen
@@ -174,7 +192,27 @@ export function CustomerViews({ customers, forfaits }: { customers: CustomerDTO[
           {allOpen ? "Tout réduire" : "Tout développer"}
         </Button>
       </div>
-      {customers.map((customer) => (
+      <div className="flex items-center gap-2 mt-2">
+        Trier par
+        <Combobox
+          items={sortOptions}
+          value={sortBy}
+          onValueChange={(value) => setSortBy(value as SortOption["value"])}
+          itemToStringLabel={(value) => sortOptions.find((option) => option.value === value)?.label ?? value}
+        >
+          <ComboboxInput readOnly />
+          <ComboboxContent>
+            <ComboboxList>
+              {(option: SortOption) => (
+                <ComboboxItem key={option.value} value={option.value}>
+                  {option.label}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>
+      {sortedCustomers.map((customer) => (
         <React.Fragment key={customer.id}>
           <CustomerView
             customer={customer}
