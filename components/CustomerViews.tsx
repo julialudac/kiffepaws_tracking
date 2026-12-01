@@ -31,7 +31,8 @@ import { DocumentsView } from './DocumentsView';
 import { CustomerDTO } from '@/dto/dto';
 import { DogSummaryView } from './DogSummaryView';
 import { AddCommand, EditCommand } from './CommandButtons';
-import { StatusBadge, StatusFilterBadge, statusConfig, statusOptions } from './StatusBadge';
+import { StatusBadge, statusConfig, statusOptions } from './StatusBadge';
+import { CustomerListControls, SortKey } from './CustomerListControls';
 
 // TODO about dialog footer : dups in several components
 // TODO refactor dups here
@@ -181,19 +182,9 @@ export function CustomerDetailView({ customer, forfaits }: { customer: CustomerD
   )
 }
 
-type SortOption = { value: "registration" | "lastSession", label: string };
-
-// Array of {value, label}, not a Map: Base UI's Combobox `items` prop requires a plain array
-// anyway (for ComboboxList's render-prop), and a Map would just be an extra representation to
-// keep in sync with it for no real gain at this size (same shape `forfaits` uses below).
-const sortOptions: SortOption[] = [
-  { value: "registration", label: "Date d'inscription" },
-  { value: "lastSession", label: "Date de dernière séance" },
-];
-
 export function CustomerViews({ customers, forfaits }: { customers: CustomerDTO[], forfaits: Forfait[] }) {
   const [openMap, setOpenMap] = React.useState<Record<number, boolean>>({})
-  const [sortBy, setSortBy] = React.useState<SortOption["value"]>("registration")
+  const [sortBy, setSortBy] = React.useState<SortKey>("registration")
   const [visibleStatuses, setVisibleStatuses] = React.useState<Record<CustomerStatus, boolean>>({
     active: true,
     paused: true,
@@ -205,6 +196,11 @@ export function CustomerViews({ customers, forfaits }: { customers: CustomerDTO[
 
   const toggleStatus = (status: CustomerStatus) =>
     setVisibleStatuses((prev) => ({ ...prev, [status]: !prev[status] }));
+
+  const statusCounts = statusOptions.reduce((counts, status) => {
+    counts[status] = customers.filter((customer) => customer.status === status).length;
+    return counts;
+  }, {} as Record<CustomerStatus, number>);
 
   // Customer ids double as a registration order proxy: old seed customers have small
   // sequential ids, new ones get Date.now() timestamps, so ascending id == oldest to newest.
@@ -233,41 +229,13 @@ export function CustomerViews({ customers, forfaits }: { customers: CustomerDTO[
           {allOpen ? "Tout réduire" : "Tout développer"}
         </Button>
       </div>
-      <div className="flex items-center gap-4 mt-2 flex-wrap">
-        <div className="flex items-center gap-2">
-          Trier par
-          <Combobox
-            items={sortOptions}
-            value={sortBy}
-            onValueChange={(value) => setSortBy(value as SortOption["value"])}
-            itemToStringLabel={(value) => sortOptions.find((option) => option.value === value)?.label ?? value}
-          >
-            <ComboboxInput readOnly />
-            <ComboboxContent>
-              <ComboboxList>
-                {(option: SortOption) => (
-                  <ComboboxItem key={option.value} value={option.value}>
-                    {option.label}
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        </div>
-        <div className="flex items-center gap-2">
-          Filtrer par
-          <span className="text-sm text-gray-500">Statut :</span>
-          {statusOptions.map((status) => (
-            <StatusFilterBadge
-              key={status}
-              status={status}
-              count={customers.filter((customer) => customer.status === status).length}
-              visible={visibleStatuses[status]}
-              onToggle={() => toggleStatus(status)}
-            />
-          ))}
-        </div>
-      </div>
+      <CustomerListControls
+        counts={statusCounts}
+        sortBy={sortBy}
+        onSortByChange={setSortBy}
+        visibleStatuses={visibleStatuses}
+        onToggleStatus={toggleStatus}
+      />
       {displayedCustomers.length === 0 ? (
         <p className="mt-4 text-gray-500">Aucun client ne correspond aux filtres</p>
       ) : (
